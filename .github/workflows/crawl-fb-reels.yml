@@ -1,0 +1,114 @@
+name: Crawl FB page & analyze Reels
+
+# GitHub Actions ubuntu runners are the crawling machine (Termux/phone IPs are
+# login-walled by Facebook). Dispatch manually or let the weekly schedule run.
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Facebook page or share URL to crawl"
+        required: true
+        default: "https://www.facebook.com/share/1Efq2pdotA/"
+      max_reels:
+        description: "Max reels/posts to collect"
+        required: true
+        default: "30"
+      skip_yt_dlp:
+        description: "Skip yt-dlp step (true/false)"
+        required: false
+        default: "false"
+  schedule:
+    # Weekly (Mon 06:00 UTC) — refresh analysis automatically.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: crawl-fb-reels
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FB_COOKIE: ${{ secrets.FB_COOKIE }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install yt-dlp + gallery-dl (metadata tools)
+        run: |
+          python -m pip install --upgrade pip
+          pip install yt-dlp gallery-dl
+          yt-dlp --version || true
+
+      - name: Optional cookies.txt from secret (logged-in mode)
+        if: ${{ secrets.FB_COOKIES_FILE != '' }}
+        env:
+          FB_COOKIES_FILE_SECRET: ${{ secrets.FB_COOKIES_FILE }}
+        run: |
+          printf '%s\n' "$FB_COOKIES_FILE_SECRET" > cookies.txt
+          echo "cookies.txt written (never committed; .gitignore covers it)"
+
+      - name: Crawl Facebook page (resolve share link, OG parse, yt-dlp, search fallback)
+        run: |
+          TARGET="${{ inputs.target_url || 'https://www.facebook.com/share/1Efq2pdotA/' }}"
+          MAX="${{ inputs.max_reels || '30' }}"
+          EXTRA=""
+          if [ "${{ inputs.skip_yt_dlp }}" = "true" ]; then EXTRA="--skip-yt-dlp"; fi
+          python scripts/crawl.py --target "$TARGET" --out data --max-reels "$MAX" $EXTRA 2>&1 | tee crawl.log
+
+      - name: Analyze into ANALYSIS.md
+        run: python scripts/analyze.py --data data --out ANALYSIS.md
+
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## FB Reels crawl"; cat ANALYSIS.md 2>/dev/null | head -n 120; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload raw crawl artifact (HTML snapshots + logs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fb-crawl-${{ github.run_number }}
+          path: |
+            data/raw/
+            data/page.json
+            data/posts.json
+            data/search.json
+            data/analysis.json
+            crawl.log
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Commit report back to repo
+        run: |
+          rm -f cookies.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ANALYSIS.md data/page.json data/posts.json data/search.json data/analysis.json data/thumbs/ || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "crawl: FB reels analysis $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+            git push
+          fi
+
+      - name: Open/update tracking issue with summary
+        run: |
+          TITLE="FB Reels Crawl Analysis"
+          BODY_FILE=$(mktemp)
+          { echo "### Run ${{ github.run_number }} — ${{ github.run_id }}"; echo; head -n 80 ANALYSIS.md 2>/dev/null; echo; echo "Full report: ANALYSIS.md on main. Raw artifact: fb-crawl-${{ github.run_number }} (90d)."; } > "$BODY_FILE"
+          EXISTING=$(gh issue list --repo "${{ github.repository }}" --search "\"$TITLE\" in:title state:open" --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "null" ]; then
+            gh issue comment "$EXISTING" --repo "${{ github.repository }}" --body-file "$BODY_FILE"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "$TITLE" --body-file "$BODY_FILE"
+          fi
