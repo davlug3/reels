@@ -1,0 +1,171 @@
+{
+  "generated_at": "2027-01-01T05:07:42.779854+00:00",
+  "page": {
+    "target_url": "https://www.facebook.com/share/1Efq2pdotA/",
+    "resolved_url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
+    "name": "Error",
+    "id": null,
+    "og": {
+      "robots": "noindex,nofollow"
+    },
+    "title": null,
+    "fetched_at": "2027-01-01T05:07:29.082109+00:00",
+    "attempts": [
+      {
+        "url": "https://www.facebook.com/share/1Efq2pdotA/",
+        "ua": "desktop",
+        "status": 400,
+        "final_url": "https://www.facebook.com/share/1Efq2pdotA/",
+        "error": "HTTP 400",
+        "bytes": 1557
+      },
+      {
+        "url": "https://www.facebook.com/share/1Efq2pdotA/",
+        "ua": "bot",
+        "status": 200,
+        "final_url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/?rdid=WpPr6RSs0E3Y5Bs5&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1Efq2pdotA%2F",
+        "error": null,
+        "bytes": 5656701
+      },
+      {
+        "url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
+        "ua": "desktop",
+        "status": 400,
+        "final_url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
+        "error": "HTTP 400",
+        "bytes": 1557
+      },
+      {
+        "url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
+        "ua": "mobile",
+        "status": 400,
+        "final_url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
+        "error": "HTTP 400",
+        "bytes": 3676
+      },
+      {
+        "url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
+        "ua": "bot",
+        "status": 200,
+        "final_url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
+        "error": null,
+        "bytes": 5656480
+      },
+      {
+        "url": "https://www.facebook.com/people/reels/",
+        "ua": "desktop",
+        "status": 400,
+        "final_url": "https://www.facebook.com/people/reels/",
+        "error": "HTTP 400",
+        "bytes": 1557
+      },
+      {
+        "url": "https://www.facebook.com/people/reels/",
+        "ua": "mobile",
+        "status": 400,
+        "final_url": "https://m.facebook.com/login/?next=https%3A%2F%2Fm.facebook.com%2Fpeople%2Freels%2F%3Fwtsid%3Drdr_0rCMNBNoPVEqDJRkO&wtsid=rdr_0rCMNBNoPVEqDJRkO",
+        "error": "HTTP 400",
+        "bytes": 3676
+      },
+      {
+        "url": "https://www.facebook.com/people/reels/",
+        "ua": "bot",
+        "status": 200,
+        "final_url": "https://www.facebook.com/people/reels/",
+        "error": null,
+        "bytes": 315791
+      },
+      {
+        "url": "https://mbasic.facebook.com/people",
+        "ua": "desktop",
+        "status": 200,
+        "final_url": "https://mbasic.facebook.com/login.php?next=https%3A%2F%2Fmbasic.facebook.com%2Fpeople&refsrc=deprecated&_rdr",
+        "error": null,
+        "bytes": 5841
+      },
+      {
+        "url": "https://mbasic.facebook.com/people",
+        "ua": "mobile",
+        "status": 400,
+        "final_url": "https://mbasic.facebook.com/login.php?next=https%3A%2F%2Fmbasic.facebook.com%2Fpeople&refsrc=deprecated&wtsid=rdr_0UJzLxJIbPrbk5huP&_rdr",
+        "error": "HTTP 400",
+        "bytes": 3676
+      },
+      {
+        "url": "https://mbasic.facebook.com/people",
+        "ua": "bot",
+        "status": 200,
+        "final_url": "https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2Fpeople",
+        "error": null,
+        "bytes": 369946
+      }
+    ],
+    "json_ld": [],
+    "handle": "people",
+    "crawl_log": [
+      "[resolve:desktop] status=400 final=https://www.facebook.com/share/1Efq2pdotA/ err=HTTP 400",
+      "[resolve:bot] status=200 final=https://www.facebook.com/people/Buggyfeatures/100080696769622/?rdid=WpPr6RSs0E3Y5Bs5&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1Efq2pdotA%2F err=None",
+      "Resolved target: https://www.facebook.com/people/Buggyfeatures/100080696769622/",
+      "[page:desktop] https://www.facebook.com/people/Buggyfeatures/100080696769622/ -> status=400 bytes=1557 err=HTTP 400",
+      "[page:mobile] https://www.facebook.com/people/Buggyfeatures/100080696769622/ -> status=400 bytes=3676 err=HTTP 400",
+      "[page:bot] https://www.facebook.com/people/Buggyfeatures/100080696769622/ -> status=200 bytes=5656480 err=None",
+      "[page:desktop] https://www.facebook.com/people/reels/ -> status=400 bytes=1557 err=HTTP 400",
+      "[page:mobile] https://www.facebook.com/people/reels/ -> status=400 bytes=3676 err=HTTP 400",
+      "[page:bot] https://www.facebook.com/people/reels/ -> status=200 bytes=315791 err=None",
+      "[page:desktop] https://mbasic.facebook.com/people -> status=200 bytes=5841 err=None",
+      "[page:mobile] https://mbasic.facebook.com/people -> status=400 bytes=3676 err=HTTP 400",
+      "[page:bot] https://mbasic.facebook.com/people -> status=200 bytes=369946 err=None",
+      "Discovered 0 reel/post URLs in page HTML",
+      "[search] 'site:facebook.com \"Error\" reel' -> 0 hits status=202",
+      "[search] 'site:facebook.com/reel \"Error\"' -> 0 hits status=202",
+      "[search] '\"Error\" facebook reels creator' -> 0 hits status=202",
+      "[search] '\"Error\" youtube shorts' -> 0 hits status=202",
+      "[search] '\"Error\" tiktok creator' -> 0 hits status=202",
+      "[search] '\"Error\" instagram reels' -> 0 hits status=202"
+    ]
+  },
+  "reachability": {
+    "attempts": 11,
+    "ok_200": 5,
+    "redirected_to_login": 4,
+    "statuses": {
+      "400": 6,
+      "200": 5
+    }
+  },
+  "stats": {
+    "post_count": 0,
+    "with_caption": 0,
+    "caption_word_stats": {},
+    "duration_seconds": {
+      "count": 0
+    },
+    "views": {
+      "count": 0
+    },
+    "cta": {
+      "follow": 0,
+      "comment": 0,
+      "share": 0,
+      "like": 0,
+      "watch_next": 0,
+      "save": 0,
+      "link_in_bio": 0
+    },
+    "hooks_percent_of_captions": {
+      "question": 0,
+      "number_list": 0,
+      "you": 0,
+      "stop_dont": 0,
+      "secret": 0,
+      "howto": 0,
+      "pov": 0,
+      "result_first": 0
+    },
+    "top_hashtags": [],
+    "formats_suspected_from_text": [],
+    "hooks_first_line_samples": [],
+    "emoji_caption_percent": 0
+  },
+  "posts": []
+}

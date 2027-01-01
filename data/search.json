@@ -1,0 +1,38 @@
+[
+  {
+    "query": "site:facebook.com \"Error\" reel",
+    "status": 202,
+    "error": null,
+    "hits": []
+  },
+  {
+    "query": "site:facebook.com/reel \"Error\"",
+    "status": 202,
+    "error": null,
+    "hits": []
+  },
+  {
+    "query": "\"Error\" facebook reels creator",
+    "status": 202,
+    "error": null,
+    "hits": []
+  },
+  {
+    "query": "\"Error\" youtube shorts",
+    "status": 202,
+    "error": null,
+    "hits": []
+  },
+  {
+    "query": "\"Error\" tiktok creator",
+    "status": 202,
+    "error": null,
+    "hits": []
+  },
+  {
+    "query": "\"Error\" instagram reels",
+    "status": 202,
+    "error": null,
+    "hits": []
+  }
+]
