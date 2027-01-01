@@ -31,7 +31,8 @@ Outputs (under --out, default data/):
 Exit code is 0 even if Facebook login-walls us, as long as a report can be
 written — the analyzer then explains exactly what was/wasn't reachable.
 """
-import argparse, json, os, re, sys, urllib.request, urllib.parse, urllib.error
+import argparse, html as htmlmod, json, os, re, sys, urllib.request, urllib.parse, urllib.error
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -77,6 +78,77 @@ def title_of(html):
     return re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
 
 REEL_RE = re.compile(r'https?://(?:www\.|m\.|mbasic\.)?facebook\.com/(?:reel/\d+|[^"\'\s<>]+/(?:reel|videos?)/\d+|watch/\?v=\d+|[^"\'\s<>]+/posts/pfbid[0-9A-Za-z]+)[^"\'\s<>\\]*')
+
+RESERVED = {"people","profile.php","reel","reels","watch","share","login","login.php",
+            "groups","pages","events","marketplace","gaming","photo","photos","videos","help"}
+
+def parse_identity(url):
+    """Return (id, handle) from a facebook URL. Handles /people/<slug>/<id>/,
+    profile.php?id=<id>, /<slug>/... and /<id>/videos/<vid>/ forms."""
+    if not url: return None, None
+    m = re.search(r"/people/([^/?#]+)/(\d+)", url)
+    if m: return m.group(2), m.group(1)
+    m = re.search(r"[?&]id=(\d+)", url)
+    if m: return m.group(1), None
+    m = re.search(r"facebook\.com/(\d+)(?:/|$)", url)
+    if m: return m.group(1), None
+    m = re.search(r"facebook\.com/([^/?#]+)", url)
+    if m and m.group(1) not in RESERVED: return None, m.group(1)
+    return None, None
+
+def parse_embedded(html_text):
+    """Parse Comet embedded JSON in the (bot-UA) page HTML: permalinks,
+    captions (message.text), play/view counts, shares, timestamps, durations,
+    thumbnails. Association caption<->permalink is by nearest position
+    (observed constant ~698 chars in practice; window-guarded)."""
+    u = html_text.replace('\\"', '"').replace('\\/', '/')
+    def jstr(s):
+        try: return json.loads('"' + s + '"')
+        except Exception: return s
+    perms = [(m.start(), m.group(1)) for m in
+             re.finditer(r'"permalink_url":"(https://www\.facebook\.com/[^"]+)"', u)]
+    posts = {url: {"url": url, "source": "embedded-json"} for _, url in perms}
+    # captions
+    for m in re.finditer(r'"message":\{"text":"((?:[^"\\]|\\.)*)"', u):
+        if not perms: break
+        pos, url = min(perms, key=lambda x: abs(x[0] - m.start()))
+        if abs(pos - m.start()) < 3000:
+            posts[url]["description"] = jstr(m.group(1))
+    # per-video metrics via associated_video blocks
+    for m in re.finditer(r'"associated_video":\{[^}]*"id":"(\d+)"\}', u):
+        vid = m.group(1); win = u[max(0, m.start()-2000):m.start()+3000]
+        cand = [k for k in posts if k.rstrip('/').endswith('/' + vid)]
+        rec = posts[cand[0]] if cand else None
+        if rec is None: continue
+        for field, pat in [("play_count", r'"play_count":(\d+)'), ("view_count", r'"video_view_count":(\d+)'),
+                           ("share_count", r'"i18n_share_count":"(\d+)"'),
+                           ("comment_count", r'"total_count":(\d+)')]:
+            mm = re.search(pat, win)
+            if mm: rec[field] = int(mm.group(1))
+    # timestamps: feed order is reverse-chronological and there is (observed)
+    # exactly one creation_time per story — assign sorted-descending times to
+    # permalinks in first-appearance document order.
+    ordered_urls = list(dict.fromkeys(url for _, url in perms))
+    ctimes = sorted({int(x) for x in re.findall(r'"creation_time":(\d+)', u)}, reverse=True)
+    if len(ctimes) >= len(ordered_urls) // 2:
+        for url, ts in zip(ordered_urls, ctimes):
+            posts[url].setdefault("timestamp", ts)
+    # duration + thumbnail anchored to the Video node itself ("id":"<vid>")
+    for url in ordered_urls:
+        rec = posts[url]
+        vm = re.search(r"/(\d+)/?$", url)
+        if not vm: continue
+        vid = vm.group(1)
+        for nm in re.finditer(r'"__typename":"Video"[^}]{0,80}"id":"%s"' % vid, u):
+            win = u[nm.start():nm.start()+3500]
+            if "duration" not in rec:
+                mm = re.search(r'"playable_duration_in_ms":(\d+)', win)
+                if mm: rec["duration"] = round(int(mm.group(1)) / 1000, 1)
+            if not rec.get("thumbnail"):
+                mm = re.search(r'(https://[^"\s]+scontent[^"\s]+/v/t39\.[^"\s]+)', win)
+                if mm: rec["thumbnail"] = mm.group(1)
+            if "duration" in rec and rec.get("thumbnail"): break
+    return list(posts.values())
 VIDEO_ID_RE = re.compile(r'"video_id":"(\d+)"|/reel/(\d+)|"top_level_post_id":"([^"]+)"')
 
 def discover_links(html, base="https://www.facebook.com/"):
@@ -132,7 +204,34 @@ def ddg_search(query, limit=10):
         title = re.sub(r"<[^>]+>", "", m.group(2)).strip()
         hits.append({"title": title, "url": link})
         if len(hits) >= limit: break
-    return {"query": query, "status": r["status"], "error": r["error"], "hits": hits}
+    return {"query": query, "engine": "duckduckgo", "status": r["status"], "error": r["error"], "hits": hits}
+
+def bing_search(query, limit=10):
+    url = "https://www.bing.com/search?" + urllib.parse.urlencode({"q": query, "count": limit})
+    r = fetch(url, ua=UA_DESKTOP)
+    hits = []
+    for m in re.finditer(r'<li class="b_algo".*?<h2><a href="([^"]+)"[^>]*>(.*?)</a>', r["text"], re.S):
+        hits.append({"title": htmlmod.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip(),
+                     "url": htmlmod.unescape(m.group(1))})
+        if len(hits) >= limit: break
+    return {"query": query, "engine": "bing", "status": r["status"], "error": r["error"], "hits": hits}
+
+def brave_search(query, limit=10):
+    url = "https://search.brave.com/search?" + urllib.parse.urlencode({"q": query, "source": "web"})
+    r = fetch(url, ua=UA_DESKTOP)
+    hits = []
+    for m in re.finditer(r'class="[^"]*snippet-title[^"]*"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', r["text"], re.S):
+        hits.append({"title": htmlmod.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip(),
+                     "url": htmlmod.unescape(m.group(1))})
+        if len(hits) >= limit: break
+    return {"query": query, "engine": "brave", "status": r["status"], "error": r["error"], "hits": hits}
+
+def web_search(query):
+    """Try engines in order until one returns hits (DDG often 202s datacenter IPs)."""
+    for fn in (bing_search, ddg_search, brave_search):
+        res = fn(query)
+        if res["hits"]: return res
+    return res
 
 def main():
     ap = argparse.ArgumentParser()
@@ -175,16 +274,20 @@ def main():
     page["resolved_url"] = resolved
     note(f"Resolved target: {resolved}")
 
-    # canonical page slug/id from resolved URL
-    m = re.search(r"facebook\.com/(?:profile\.php\?id=(\d+)|([^/?#]+))", resolved)
-    if m:
-        page["id"] = m.group(1); page["handle"] = m.group(2)
+    # canonical page slug/id from resolved URL (handles /people/<slug>/<id>/)
+    page["id"], page["handle"] = parse_identity(resolved)
 
     # 2. Fetch page variants -----------------------------------------------
     urls_to_try = [resolved]
-    if page.get("handle"): urls_to_try += [f"https://www.facebook.com/{page['handle']}/reels/",
-                                            f"https://mbasic.facebook.com/{page['handle']}"]
-    if page.get("id"): urls_to_try.append(f"https://www.facebook.com/profile.php?id={page['id']}&sk=reels")
+    if page.get("id") and page.get("handle"):
+        urls_to_try += [f"https://www.facebook.com/people/{page['handle']}/{page['id']}/",
+                        f"https://www.facebook.com/{page['id']}/videos/",
+                        f"https://www.facebook.com/profile.php?id={page['id']}"]
+    elif page.get("handle"):
+        urls_to_try += [f"https://www.facebook.com/{page['handle']}/reels/",
+                        f"https://mbasic.facebook.com/{page['handle']}"]
+    elif page.get("id"):
+        urls_to_try.append(f"https://www.facebook.com/profile.php?id={page['id']}&sk=reels")
     seen_html = []
     for u in dict.fromkeys(urls_to_try):
         for ua_name, ua in [("desktop", UA_DESKTOP), ("mobile", UA_MOBILE), ("bot", UA_BOT)]:
@@ -194,26 +297,64 @@ def main():
             note(f"[page:{ua_name}] {u} -> status={r['status']} bytes={len(r['text'])} err={r['error']}")
             if r["text"]:
                 slug = re.sub(r"[^A-Za-z0-9]+", "_", f"{ua_name}_{len(seen_html)}")[:60]
-                (out / "raw" / f"{slug}.html").write_text(r["text"][:2_000_000], encoding="utf-8", errors="replace")
+                (out / "raw" / f"{slug}.html").write_text(r["text"][:6_000_000], encoding="utf-8", errors="replace")
                 seen_html.append(r["text"])
-                og = og_tags(r["text"])
-                if og and not page["og"]: page["og"] = og
-                if not page["name"]:
-                    page["name"] = og.get("og:title") or title_of(r["text"]) or None
+                og = {k: htmlmod.unescape(v) for k, v in og_tags(r["text"]).items()}
+                cand = og.get("og:title") or title_of(r["text"])
+                bad = {"", "error", "facebook", "log into facebook"}
+                big = len(r["text"]) > 50_000
+                if og and big and not page.get("_big_og_set"):
+                    page["og"] = og; page["_big_og_set"] = True
+                elif og and not page["og"]:
+                    page["og"] = og
+                if cand and cand.lower() not in bad and big and not page.get("_big_name_set"):
+                    page["name"] = cand; page["_big_name_set"] = True
+                elif cand and cand.lower() not in bad and not page["name"]:
+                    page["name"] = cand
                 for b in jsonld(r["text"]):
                     if b not in page["json_ld"]: page["json_ld"].append(b)
             if "login" in (r["final_url"] or "") or (r["status"] in (400, 403)):
                 continue
             break  # got something usable for this URL
 
+    # page extras from OG description + public contact/links in page HTML
+    desc = (page.get("og") or {}).get("og:description", "")
+    mf = re.search(r"([\d,]+)\s+followers", desc); mt = re.search(r"([\d,]+)\s+talking about this", desc)
+    page["followers"] = mf.group(1) if mf else None
+    page["talking_about_this"] = mt.group(1) if mt else None
+    page["about"] = desc
+    emails, extlinks = set(), set()
+    for h in seen_html:
+        for e in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", h):
+            if "facebook" not in e and "fbcdn" not in e: emails.add(e)
+        for mm in re.finditer(r'l\.php\?u=([^&"\\]+)', h):
+            try: extlinks.add(urllib.parse.unquote(mm.group(1)))
+            except Exception: pass
+    page["public_emails"] = sorted(emails)[:10]
+    page["public_links"] = sorted(x for x in extlinks if "facebook" not in x)[:20]
+    from_id = page.get("id")
+    for h in seen_html:
+        mm = re.search(r'"Page · ([^"]+)"', h.replace('\\"', '"'))
+        if mm: page["category"] = mm.group(1); break
+    page.pop("_big_og_set", None); page.pop("_big_name_set", None)
+
     # 3. Discover reels ------------------------------------------------------
     reel_urls = []
     for html in seen_html:
         for u in discover_links(html):
             if u not in reel_urls: reel_urls.append(u)
-    note(f"Discovered {len(reel_urls)} reel/post URLs in page HTML")
-
+    embedded = []
+    for html in seen_html:
+        embedded.extend(parse_embedded(html))
     posts = {}  # url -> record
+    for rec in embedded:
+        u = rec["url"]
+        if u not in posts: posts[u] = rec
+        # fill identity if embedded HTML reveals page id (e.g. /<id>/videos/<vid>)
+        pid, _ = parse_identity(u)
+        if pid and not page.get("id"): page["id"] = pid
+        if u not in reel_urls: reel_urls.append(u)
+    note(f"Discovered {len(reel_urls)} reel/post URLs in page HTML ({len(posts)} from embedded JSON)")
     def add_post(url, rec):
         rec.setdefault("url", url); rec.setdefault("source", "html")
         posts.setdefault(url, rec)
@@ -231,24 +372,34 @@ def main():
                     "source": "yt-dlp", "id": e.get("id")})
                 note(f"[yt-dlp] {url} :: {(e.get('title') or '')[:80]}")
 
-    # 4. Per-reel OG fetch + thumbnail ---------------------------------------
+    # 4. Per-reel OG fetch + thumbnail (merge into embedded records, don't replace)
     for u in reel_urls[:args.max_reels]:
-        if u in posts and posts[u].get("title"): continue
+        existing = posts.get(u, {})
+        if existing.get("title") and existing.get("thumbnail_file"): continue
         r = fetch(u, ua=UA_BOT, cookie=cookie)
-        og = og_tags(r["text"]) if r["text"] else {}
-        thumb_path = None
-        img = og.get("og:image") or og.get("twitter:image")
-        if img:
+        og = {k: htmlmod.unescape(v) for k, v in og_tags(r["text"]).items()} if r["text"] else {}
+        thumb_path = existing.get("thumbnail_file")
+        img = og.get("og:image") or og.get("twitter:image") or existing.get("thumbnail")
+        if img and not thumb_path:
             try:
                 data = fetch_binary(img, ua=UA_BOT)
-                vid = (re.search(r"(?:reel|watch|p)/?(\d+)", u) or [None, "x"])[1]
+                mvid = re.findall(r"/(\d+)/?$", u) or re.findall(r"[/?v=](\d+)", u)
+                vid = mvid[0] if mvid else "x"
                 fname = f"{vid}.jpg"; (out / "thumbs" / fname).write_bytes(data); thumb_path = f"data/thumbs/{fname}"
             except Exception as e:
                 note(f"[thumb] failed {img}: {e}")
-        add_post(u, {"title": og.get("og:title"), "description": og.get("og:description"),
+        merged = dict(existing)
+        for k, v in {"title": og.get("og:title"), "description": og.get("og:description"),
                      "thumbnail": img, "thumbnail_file": thumb_path,
-                     "type": og.get("og:type"), "source": "og",
-                     "fetch_status": r["status"], "fetch_error": r["error"]})
+                     "type": og.get("og:type"), "fetch_status": r["status"],
+                     "fetch_error": r["error"]}.items():
+            if v and not merged.get(k): merged[k] = v
+        if og.get("og:video:duration") and not merged.get("duration"):
+            try: merged["duration"] = float(og["og:video:duration"])
+            except Exception: pass
+        merged.setdefault("url", u)
+        merged["source"] = (merged.get("source", "") + "+og") if merged.get("source") else "og"
+        posts[u] = merged
 
     # also yt-dlp each discovered reel not yet enriched
     if not args.skip_yt_dlp:
@@ -269,12 +420,12 @@ def main():
     # 5. Search fallback ------------------------------------------------------
     searches = []
     name = page.get("name") or page.get("handle") or page.get("id") or "facebook"
-    for q in [f'site:facebook.com "{name}" reel', f'site:facebook.com/reel "{name}"',
-              f'"{name}" facebook reels creator',
-              f'"{name}" youtube shorts', f'"{name}" tiktok creator', f'"{name}" instagram reels']:
-        res = ddg_search(q)
+    for q in [f'site:facebook.com "{name}" reel', f'site:facebook.com "{name}" videos',
+              f'"{name}" facebook reels creator', f'"{name}" engineering humor animations',
+              f'"{name}" youtube shorts', f'"{name}" tiktok', f'"{name}" instagram reels']:
+        res = web_search(q)
         searches.append(res)
-        note(f"[search] {q!r} -> {len(res['hits'])} hits status={res['status']}")
+        note(f"[search:{res.get('engine')}] {q!r} -> {len(res['hits'])} hits status={res['status']}")
         for h in res["hits"]:
             if "facebook.com" in h["url"] and ("/reel" in h["url"] or "/watch" in h["url"]):
                 if h["url"] not in posts and len(post_list) < args.max_reels:

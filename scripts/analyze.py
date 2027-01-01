@@ -48,6 +48,9 @@ def analyze(posts):
     caps = [caption_of(p) for p in posts]
     durations = [p["duration"] for p in posts if isinstance(p.get("duration"), (int, float))]
     views = [p["view_count"] for p in posts if isinstance(p.get("view_count"), (int, float))]
+    plays = [p["play_count"] for p in posts if isinstance(p.get("play_count"), (int, float))]
+    stamps = sorted(p["timestamp"] for p in posts if isinstance(p.get("timestamp"), (int, float)))
+    gaps_h = [round((b-a)/3600, 2) for a, b in zip(stamps, stamps[1:])]
     def pct(pred): return round(100 * sum(1 for c in caps if pred(c)) / len(caps), 1) if caps else 0
     first_lines = [c.split("\n")[0] for c in caps if c]
     hashtags = Counter(h.lower() for c in caps for h in HASHTAG_RE.findall(c))
@@ -63,6 +66,20 @@ def analyze(posts):
         "duration_seconds": ({"count": len(durations), "median": statistics.median(durations),
                               "min": min(durations), "max": max(durations)} if durations else {"count": 0}),
         "views": ({"count": len(views), "median": statistics.median(views), "max": max(views)} if views else {"count": 0}),
+        "plays": ({"count": len(plays), "median": statistics.median(plays), "max": max(plays), "min": min(plays)} if plays else {"count": 0}),
+        "posting_cadence": ({"posts_with_timestamp": len(stamps), "median_gap_hours": statistics.median(gaps_h),
+                             "min_gap_hours": min(gaps_h), "max_gap_hours": max(gaps_h), "gaps_hours": gaps_h} if gaps_h else {"posts_with_timestamp": len(stamps)}),
+        "shares": [p.get("share_count") for p in posts if isinstance(p.get("share_count"), (int, float))],
+        "comments_sample": [p.get("comment_count") for p in posts if isinstance(p.get("comment_count"), (int, float))][:20],
+        "template": {
+            "tag_person_prompt_percent": pct(lambda c: re.search(r"Tag the ", c)),
+            "question_prompt_percent": pct(lambda c: "?" in c.split("\n\n")[-2] if "\n\n" in c else "?" in c),
+            "ends_with_hashtag_block_percent": pct(lambda c: bool(c.strip()) and c.strip().split("\n")[-1].strip().startswith("#")),
+            "hashtags_per_caption_median": (statistics.median([len(HASHTAG_RE.findall(c)) for c in caps if c]) if any(caps) else 0),
+            "hook_sentences_median": (statistics.median([len(re.findall(r"[.!?](\s|$)", c.split("\n\n")[0])) for c in caps if c]) if any(caps) else 0),
+        },
+        "recurring_capitalized_entities": Counter(w for c in caps for w in re.findall(r"\b[A-Z][a-z]{2,}\b", c)
+                                                  if w not in {"Tag", "Number", "The", "This", "That", "Which", "What", "Now", "Then", "One", "Two", "Step"}).most_common(15),
         "cta": {k: pct(lambda c, p=pat: re.search(p, c, re.I)) for k, pat in CTA_PATTERNS.items()},
         "hooks_percent_of_captions": {k: pct(lambda c, p=pat: re.search(p, c, re.I)) for k, pat in HOOK_PATTERNS.items()},
         "top_hashtags": hashtags.most_common(20),
@@ -98,6 +115,11 @@ def main():
     L.append(f"- Resolved URL: {page.get('resolved_url')}")
     L.append(f"- Page name/title (OG): {page.get('name')}")
     L.append(f"- Handle / ID: {page.get('handle') or page.get('id')}")
+    if page.get("about"): L.append(f"- About/followers (OG): {page['about']}")
+    if page.get("followers"): L.append(f"- Followers: {page['followers']} · Talking about this: {page.get('talking_about_this')}")
+    if page.get("category"): L.append(f"- Category: {page['category']}")
+    if page.get("public_emails"): L.append(f"- Public emails on page: {page['public_emails']}")
+    if page.get("public_links"): L.append(f"- Public external links: {page['public_links']}")
     L.append(f"- OG description: {(page.get('og') or {}).get('og:description')}")
     L.append(f"- Reachability: {reach['attempts']} fetch attempts, {reach['ok_200']} usable 200s, "
              f"{reach['redirected_to_login']} login redirects; status counts: {dict(reach['statuses'])}\n")
@@ -113,6 +135,11 @@ def main():
         L.append(f"- Posts/reels collected: {stats['post_count']} ({stats['with_caption']} with caption/title text)")
         L.append(f"- Duration (where yt-dlp provided it): {stats['duration_seconds']}")
         L.append(f"- Views (where provided): {stats['views']}")
+        L.append(f"- Plays (FB play_count): {stats['plays']}")
+        L.append(f"- Shares per post: {stats['shares']}")
+        L.append(f"- Posting cadence: {stats['posting_cadence']}")
+        L.append(f"- Caption template: {stats['template']}")
+        L.append(f"- Recurring capitalized entities in captions (approx. characters/departments): {stats['recurring_capitalized_entities']}")
         L.append(f"- Median caption length (words): {stats['caption_word_stats']}")
         L.append(f"- Captions with emoji: {stats['emoji_caption_percent']}%")
         L.append(f"- Top hashtags: {stats['top_hashtags']}\n")
@@ -129,11 +156,21 @@ def main():
                  "and — if you add `FB_COOKIE` — yt-dlp metadata (formats/resolution) plus optional transcripts in a follow-up run.")
         L.append("- Signals to check in this corpus: templated first-line hooks (§3) reused across posts → script template; "
                  "series markers (`part N`/`day N`) → serialized production; uniform caption length/hashtag block → scheduled/template pipeline; "
-                 "AI/voiceover keywords (§5) → synthetic narration suspected. Each is scored in `data/posts.json` per post.\n")
+                 "AI/voiceover keywords (§5) → synthetic narration suspected. Each is scored in `data/posts.json` per post.")
+        t = stats["template"]
+        L.append(f"- Template evidence in this corpus: “Tag the …” prompt in {t['tag_person_prompt_percent']}% of captions, "
+                 f"hashtag-block ending in {t['ends_with_hashtag_block_percent']}%, median {t['hashtags_per_caption_median']} hashtags/caption, "
+                 f"median {t['hook_sentences_median']} hook sentences before the prompt. That consistency points to a written caption template "
+                 "applied per episode (hook → audience-tag/question prompt → hashtag block), independent of how the video itself was rendered.")
+        L.append(f"- Recurring entities (§2) appearing across many captions indicate a fixed cast/world reused episode-to-episode — "
+                 "consistent with a produced animated series (same characters/departments), not one-off clips. Verify character/visual "
+                 "consistency in `data/thumbs/`.\n")
         L.append("## 7. Every post collected (FACT)\n")
         for p in posts:
-            L.append(f"- [{(p.get('title') or caption_of(p))[:120]}]({p.get('url')}) "
-                     f"— source: {p.get('source')}, duration: {p.get('duration')}, views: {p.get('view_count')}, "
+            when = datetime.fromtimestamp(p["timestamp"], timezone.utc).strftime("%Y-%m-%d %H:%M") if isinstance(p.get("timestamp"), (int, float)) else "?"
+            L.append(f"- {when} — [{caption_of(p)[:160]}]({p.get('url')}) "
+                     f"— duration: {p.get('duration')}s, plays: {p.get('play_count')}, views: {p.get('view_count')}, "
+                     f"shares: {p.get('share_count')}, comments: {p.get('comment_count')}, source: {p.get('source')}, "
                      f"thumb: {p.get('thumbnail_file') or p.get('thumbnail')}")
 
     L.append("\n## 8. Search fallback — same creator off-Facebook (FACT: search-result titles/URLs)\n")
