@@ -1,6 +1,6 @@
 # Facebook Reels — Creator Analysis
 
-_Generated 2027-01-01T05:13:50.668837+00:00 by GitHub Actions from `data/page.json` + `data/posts.json`. FACT = present in crawled metadata (source URL per post). INFERENCE = format/AI-tooling guess from text/thumbnails; treat as hypothesis._
+_Generated 2027-01-01T05:16:29.053315+00:00 by GitHub Actions from `data/page.json` + `data/posts.json`. FACT = present in crawled metadata (source URL per post). INFERENCE = format/AI-tooling guess from text/thumbnails; treat as hypothesis._
 
 ## 1. Who / what was crawled
 
@@ -54,8 +54,7 @@ Hook-pattern incidence (% of captions): {'question': 14.3, 'number_list': 4.8, '
 
 ## 5. Suspected formats (INFERENCE from caption keywords — verify against thumbnails/videos)
 
-- food/cooking: 9 posts mention it
-- news/facts: 6 posts mention it
+- comedy/skit: 13 posts mention it
 - tutorial/how-to: 1 posts mention it
 
 ## 6. How are these videos likely made? (INFERENCE — read the caveats)
