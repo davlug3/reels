@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T06:23:53.667347+00:00",
+  "generated_at": "2027-01-01T06:27:11.378465+00:00",
   "samples": [
     {
       "label": "newest FB post",
@@ -7,10 +7,10 @@
       "yt_dlp_rc": 0,
       "file": "watch/downloads/1915888236209725.mp4",
       "stderr_tail": "",
-      "title": "17K views · 546 reactions | We tested four pedestrian warning sounds. Number four cleared the crosswalk in under a second. Which coworker are you: the bush, the sprint, or the signpost? #engineering #engineerhumor #maintenance #electricvehicle #workhumor | Buggyfeatures",
+      "title": "17K views · 553 reactions | We tested four pedestrian warning sounds. Number four cleared the crosswalk in under a second. Which coworker are you: the bush, the sprint, or the signpost? #engineering #engineerhumor #maintenance #electricvehicle #workhumor | Buggyfeatures",
       "uploader": "Buggyfeatures",
       "extractor": "facebook",
-      "view_count": 16313,
+      "view_count": 17570,
       "like_count": null,
       "probe": {
         "duration_s": 35.2,
@@ -68,7 +68,66 @@
         "mean_db": -21.0,
         "max_db": -1.4
       },
-      "transcription_error": "TypeError: open() got an unexpected keyword argument 'metadata_errors'"
+      "transcription": {
+        "language": "en",
+        "duration_s": null,
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "text": "Jesus Christ, they're gonna walk right into it!"
+          },
+          {
+            "start": 5.0,
+            "end": 7.0,
+            "text": "Try sound number four."
+          },
+          {
+            "start": 7.0,
+            "end": 10.0,
+            "text": "Hey guys, I'm gonna need a couple people to come in Saturday."
+          },
+          {
+            "start": 10.0,
+            "end": 14.0,
+            "text": "That's brilliant."
+          },
+          {
+            "start": 14.0,
+            "end": 18.0,
+            "text": "There's one problem."
+          },
+          {
+            "start": 18.0,
+            "end": 20.0,
+            "text": "Is that time and a half?"
+          },
+          {
+            "start": 20.0,
+            "end": 21.0,
+            "text": "Double, I think."
+          },
+          {
+            "start": 21.0,
+            "end": 23.0,
+            "text": "Don't!"
+          },
+          {
+            "start": 23.0,
+            "end": 26.0,
+            "text": "It's double."
+          },
+          {
+            "start": 30.0,
+            "end": 35.0,
+            "text": "I'm gonna need a couple of people to come in Saturday."
+          }
+        ],
+        "word_count": 52,
+        "words_per_minute_of_speech": 100.6,
+        "median_pause_s": 4.0,
+        "pause_count": 1
+      }
     },
     {
       "label": "most-viewed FB post",
@@ -132,7 +191,61 @@
         "mean_db": -20.9,
         "max_db": -1.5
       },
-      "transcription_error": "TypeError: open() got an unexpected keyword argument 'metadata_errors'"
+      "transcription": {
+        "language": "en",
+        "duration_s": null,
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "text": "Why tea?"
+          },
+          {
+            "start": 5.0,
+            "end": 7.0,
+            "text": "Hey, our printer just went offline."
+          },
+          {
+            "start": 7.0,
+            "end": 8.0,
+            "text": "What department?"
+          },
+          {
+            "start": 8.0,
+            "end": 9.0,
+            "text": "Shipping."
+          },
+          {
+            "start": 9.0,
+            "end": 10.0,
+            "text": "Try it now."
+          },
+          {
+            "start": 10.0,
+            "end": 14.0,
+            "text": "This is accounting."
+          },
+          {
+            "start": 14.0,
+            "end": 16.0,
+            "text": "We just lost network access."
+          },
+          {
+            "start": 16.0,
+            "end": 17.0,
+            "text": "Try it now."
+          },
+          {
+            "start": 17.0,
+            "end": 20.0,
+            "text": "Wow, you guys are good."
+          }
+        ],
+        "word_count": 30,
+        "words_per_minute_of_speech": 90.0,
+        "median_pause_s": null,
+        "pause_count": 0
+      }
     },
     {
       "label": "mid-tier FB post",
@@ -187,21 +300,70 @@
         "mean_db": -23.1,
         "max_db": -1.2
       },
-      "transcription_error": "TypeError: open() got an unexpected keyword argument 'metadata_errors'"
+      "transcription": {
+        "language": "en",
+        "duration_s": null,
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 2.0,
+            "text": "There! Did you hear that?"
+          },
+          {
+            "start": 2.0,
+            "end": 4.0,
+            "text": "Passage your door?"
+          },
+          {
+            "start": 4.0,
+            "end": 6.0,
+            "text": "That's what I'm thinking."
+          },
+          {
+            "start": 8.0,
+            "end": 10.0,
+            "text": "Glove compartment."
+          },
+          {
+            "start": 15.0,
+            "end": 17.0,
+            "text": "Switch seats with me."
+          },
+          {
+            "start": 20.0,
+            "end": 22.0,
+            "text": "It's on the driver's side now."
+          },
+          {
+            "start": 22.0,
+            "end": 24.0,
+            "text": "No."
+          },
+          {
+            "start": 30.0,
+            "end": 32.0,
+            "text": "What are you putting in the report?"
+          }
+        ],
+        "word_count": 32,
+        "words_per_minute_of_speech": 120.0,
+        "median_pause_s": 5.0,
+        "pause_count": 4
+      }
     },
     {
       "label": "YouTube link from FB page",
       "url": "https://youtube.com/watch?v=6xt7nTuO85A",
       "yt_dlp_rc": 1,
       "file": null,
-      "stderr_tail": "ERROR: [youtube] 6xt7nTuO85A: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "stderr_tail": "ERROR: [youtube] 6xt7nTuO85A: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
     },
     {
       "label": "YouTube link from FB page",
       "url": "https://youtube.com/watch?v=f1J38FlDKxo",
       "yt_dlp_rc": 1,
       "file": null,
-      "stderr_tail": "ERROR: [youtube] f1J38FlDKxo: This content isn’t available.\n"
+      "stderr_tail": "ERROR: [youtube] f1J38FlDKxo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
     }
   ]
 }

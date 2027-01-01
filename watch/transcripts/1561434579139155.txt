@@ -1,0 +1,12 @@
+# most-viewed FB post — https://www.facebook.com/100080696769622/videos/1561434579139155/
+# title: 325K reactions · 17K shares | How to identify an unlabelled cable without asking anyone a single question #networkengineer #sysadmin #ithumor #techsupport #itworkedincad | Buggyfeatures
+
+[  0.00 ->   5.00] Why tea?
+[  5.00 ->   7.00] Hey, our printer just went offline.
+[  7.00 ->   8.00] What department?
+[  8.00 ->   9.00] Shipping.
+[  9.00 ->  10.00] Try it now.
+[ 10.00 ->  14.00] This is accounting.
+[ 14.00 ->  16.00] We just lost network access.
+[ 16.00 ->  17.00] Try it now.
+[ 17.00 ->  20.00] Wow, you guys are good.
