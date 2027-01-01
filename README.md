@@ -62,7 +62,7 @@ Source: Actions runs 53092389376 / 53092951880 → `ANALYSIS.md`, `data/posts.js
 
 **Identity (FACT)**
 - Page: **Buggyfeatures** — https://www.facebook.com/people/Buggyfeatures/100080696769622/ (74,555 followers, ~822k “talking about this” at crawl time — extremely high engagement for the follower count)
-- Bio (FACT): “Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil engineering stories made simple and funny” · Category: Science, Technology & Engineering · Public links in page HTML include ko-fi.com/buggyfeatures and ads contact austin@buggyfeatures.com (from run 1 embedded data)
+- Bio (FACT): “Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil engineering stories made simple and funny” · Category: Science, Technology & Engineering · Public links/emails in committed `data/page.json`: ko-fi.com/buggyfeatures, two youtube.com/watch links posted on the page, ads contact austin@buggyfeatures.com (so he does cross-post/host on YouTube)
 
 **Format (FACT)**
 - 21 videos collected; durations tightly clustered **32–38s (median 34s**, one 43s) — a fixed-length template, not arbitrary lengths
