@@ -4,3 +4,8 @@ __pycache__/
 *.pyc
 crawl.log
 data/raw/
+watch/downloads/
+watch/frames/
+watch/audio/
+*.mp4
+watch.log

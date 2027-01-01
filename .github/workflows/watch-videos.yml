@@ -1,0 +1,97 @@
+name: Watch sampled FB/YouTube videos (frames + transcript)
+
+on:
+  workflow_dispatch:
+    inputs:
+      whisper_model:
+        description: "faster-whisper model"
+        required: false
+        default: "base.en"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: watch-videos
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      FB_COOKIE: ${{ secrets.FB_COOKIE }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + yt-dlp + faster-whisper
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pip install --upgrade pip
+          pip install yt-dlp faster-whisper
+          ffmpeg -version | head -1; yt-dlp --version
+
+      - name: Optional cookies.txt from secret (FB downloads often need it)
+        env:
+          FB_COOKIES_FILE_SECRET: ${{ secrets.FB_COOKIES_FILE }}
+        run: |
+          if [ -n "$FB_COOKIES_FILE_SECRET" ]; then
+            printf '%s\n' "$FB_COOKIES_FILE_SECRET" > cookies.txt
+            echo "cookies.txt written"
+          else
+            echo "No FB_COOKIES_FILE secret - trying unauthenticated downloads"
+          fi
+
+      - name: Download, frame-extract, scene-cut + transcribe samples
+        run: |
+          set -o pipefail
+          python scripts/watch.py --whisper-model "${{ inputs.whisper_model || 'base.en' }}" 2>&1 | tee watch.log
+
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## Watch run"; cat WATCHING.md 2>/dev/null | head -n 150; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload frames/transcripts artifact (NO video files)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: watch-frames-${{ github.run_number }}
+          path: |
+            watch/contact-sheets/
+            watch/frames/
+            watch/transcripts/
+            watch/metrics.json
+            WATCHING.md
+            watch.log
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Commit frames/transcripts/report (never the mp4s)
+        run: |
+          rm -f cookies.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add WATCHING.md watch/metrics.json watch/transcripts/ watch/contact-sheets/ || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "watch: sampled-video frames/transcripts $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+            git push
+          fi
+
+      - name: Comment on tracking issue
+        run: |
+          BODY_FILE=$(mktemp)
+          { echo "### Watch run ${{ github.run_number }}"; echo; head -n 80 WATCHING.md 2>/dev/null; } > "$BODY_FILE"
+          NUM=$(gh issue list --repo "${{ github.repository }}" --search '"FB Reels Crawl Analysis" in:title state:open' --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$NUM" ] && [ "$NUM" != "null" ]; then
+            gh issue comment "$NUM" --repo "${{ github.repository }}" --body-file "$BODY_FILE"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "FB Reels Crawl Analysis" --body-file "$BODY_FILE"
+          fi
