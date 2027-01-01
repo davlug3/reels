@@ -87,16 +87,16 @@ def frames(video, fdir, every=3):
     return sorted(str(p) for p in fdir.glob("*.jpg"))
 
 def transcribe(wav_path, model):
-    segments, info = model.transcribe(str(wav_path), language="en", vad_filter=True)
-    rows = []
-    for s in segments:
-        rows.append({"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()})
+    # openai-whisper model
+    result = model.transcribe(str(wav_path), language="en", fp16=False)
+    rows = [{"start": round(s["start"], 2), "end": round(s["end"], 2), "text": s["text"].strip()}
+            for s in result.get("segments", [])]
     words = sum(len(r["text"].split()) for r in rows)
     speech_s = sum(r["end"] - r["start"] for r in rows)
     pauses = [round(rows[i+1]["start"] - rows[i]["end"], 2) for i in range(len(rows)-1)
               if rows[i+1]["start"] > rows[i]["end"]]
-    return {"language": getattr(info, "language", None),
-            "duration_s": getattr(info, "duration", None),
+    return {"language": result.get("language"),
+            "duration_s": None,
             "segments": rows, "word_count": words,
             "words_per_minute_of_speech": round(words / (speech_s/60), 1) if speech_s else None,
             "median_pause_s": sorted(pauses)[len(pauses)//2] if pauses else None,
@@ -139,9 +139,9 @@ def main():
     for d in (sheets, trdir, adir): d.mkdir(parents=True, exist_ok=True)
 
     try:
-        from faster_whisper import WhisperModel
-        model = WhisperModel(args.whisper_model, device="cpu", compute_type="int8")
-        print(f"Whisper model {args.whisper_model} loaded")
+        import whisper as openai_whisper
+        model = openai_whisper.load_model(args.whisper_model.replace(".en", "") if args.whisper_model.endswith(".en") else args.whisper_model)
+        print(f"OpenAI Whisper model {args.whisper_model} loaded")
     except Exception as e:
         print(f"Whisper unavailable: {e}"); model = None
 
