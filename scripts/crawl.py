@@ -349,7 +349,8 @@ def main():
         for _ in range(2):
             try: x = urllib.parse.unquote(x)
             except Exception: break
-        if x.startswith("http") and len(x) > 12 and "." in x.split("/")[2] and "facebook" not in x:
+        parts = x.split("/")
+        if x.startswith("http") and len(x) > 12 and len(parts) > 2 and "." in parts[2] and "facebook" not in x:
             clean_links.add(x)
     page["public_links"] = sorted(clean_links)[:20]
     for h in seen_html:

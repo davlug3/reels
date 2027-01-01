@@ -62,6 +62,7 @@ jobs:
 
       - name: Crawl Facebook page (resolve share link, OG parse, yt-dlp, search fallback)
         run: |
+          set -o pipefail
           TARGET="${{ inputs.target_url || 'https://www.facebook.com/share/1Efq2pdotA/' }}"
           MAX="${{ inputs.max_reels || '30' }}"
           EXTRA=""
