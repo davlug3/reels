@@ -50,12 +50,15 @@ jobs:
           yt-dlp --version || true
 
       - name: Optional cookies.txt from secret (logged-in mode)
-        if: ${{ secrets.FB_COOKIES_FILE != '' }}
         env:
           FB_COOKIES_FILE_SECRET: ${{ secrets.FB_COOKIES_FILE }}
         run: |
-          printf '%s\n' "$FB_COOKIES_FILE_SECRET" > cookies.txt
-          echo "cookies.txt written (never committed; .gitignore covers it)"
+          if [ -n "$FB_COOKIES_FILE_SECRET" ]; then
+            printf '%s\n' "$FB_COOKIES_FILE_SECRET" > cookies.txt
+            echo "cookies.txt written (never committed; .gitignore covers it)"
+          else
+            echo "No FB_COOKIES_FILE secret set - public/unauthenticated mode"
+          fi
 
       - name: Crawl Facebook page (resolve share link, OG parse, yt-dlp, search fallback)
         run: |
