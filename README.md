@@ -95,6 +95,22 @@ Yes, this time literally: `watch-videos.yml` downloaded 3 FB videos in-runner (7
 - Animation (FACT from frames): rigged low-poly characters with simple mouth-flap/eye/head animation performing whole-body gags (seat swap, launched pedestrian, crowd pile-on, door invasion) — keyframed 3D, consistent character models and reusable sets (car interior reused in 2 of 3). Camera grammar is templated too: locked two-shot → reaction close-up → prop/UI insert → wide payoff, cut on dialogue turns; editing pace varies by gag (10 vs 23 cuts).
 - **INFERENCE:** Blender-style low-poly 3D assembly-line: gag script (~35s: setup → escalation → silent/visual callback button) + character/set library + caption template + scheduled posting (see cadence above). Generative-AI video would struggle to keep these exact characters/sets/props consistent across cuts; AI assistance in scripting/voices remains possible but unproven.
 
+## Recreating the format (original episode, same system)
+
+We cloned the *format/system* — not his name, characters, or scripts (copyright/authorial work stays his):
+
+- `episodes/thermostat_war.json` — original “Workbug” characters (Sam/Priya/Leo/Nia), office-thermostat gag script (~34s, 2-line hook → escalation → payoff → tag prompt in the post caption)
+- `scripts/render_episode.py` — PIL pseudo-3D block characters (cube heads, flat shading), role-chip dialogue captions with yellow keyword highlight, title card, watermark, TTS dialogue (edge-tts → gTTS → espeak fallback), ffmpeg mp4 + contact sheet
+- `.github/workflows/recreate.yml` — renders in Actions and commits `recreated/episode1.mp4`, contact sheet, timeline report and post caption back (also uploaded as artifact)
+
+```bash
+gh workflow run recreate.yml --repo davlug3/reels
+# local silent preview of first seconds:
+python3 scripts/render_episode.py --spec episodes/thermostat_war.json --tts none --preview-seconds 7
+```
+
+What transfers and what doesn't: episode length, shot grammar (wide → close-up → prop insert → payoff), caption system, posting format and TTS voices transfer directly. His exact 3D models, character designs, writing voice and channel equity don't — and shouldn't be copied. To make your own channel from this: keep the template, invent your own cast/world/gags, batch-render a week of episodes, schedule them, and iterate on hook/share data the same way `scripts/analyze.py` measures his.
+
 ## Limits
 
 Public pages/posts only. Respect Facebook's terms and copyright: this repo

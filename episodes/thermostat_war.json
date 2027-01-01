@@ -1,0 +1,25 @@
+{
+  "title": "THE THERMOSTAT WAR",
+  "brand": "@workbug.reels",
+  "description_hook": "The office thermostat hit sixteen degrees and nobody admits touching it.",
+  "tag_prompt": "Tag the coworker who runs hot in every single meeting.",
+  "hashtags": ["#engineering", "#officehumor", "#workbug", "#maintenance", "#facilities"],
+  "characters": {
+    "Sam":   {"role": "MECHANICAL", "shirt": [232, 116, 40],  "skin": [232, 178, 138], "hair": [92, 58, 32],  "hair_style": "flat",   "pants": [52, 58, 74],   "voice": "en-US-ChristopherNeural"},
+    "Priya": {"role": "FACILITIES", "shirt": [20, 150, 140],  "skin": [164, 104, 72],  "hair": [26, 22, 26],  "hair_style": "bun",    "pants": [64, 48, 66],   "voice": "en-US-JennyNeural"},
+    "Leo":   {"role": "MANAGEMENT", "shirt": [44, 62, 120],   "skin": [240, 196, 160], "hair": [124, 84, 46], "hair_style": "side",   "pants": [40, 40, 48],   "voice": "en-US-EricNeural"},
+    "Nia":   {"role": "IT",         "shirt": [58, 140, 66],   "skin": [120, 76, 52],   "hair": [20, 18, 20],  "hair_style": "curly",  "pants": [70, 66, 78],   "voice": "en-US-AriaNeural"}
+  },
+  "segments": [
+    {"shot": "wide",    "speaker": "Sam",   "text": "Who turned the office into the Arctic?", "keyword": "Arctic", "pose": {"Sam": "shiver"}, "temp": "16°C"},
+    {"shot": "closeup", "speaker": "Priya", "text": "It was on sixteen. Sixteen!", "keyword": "sixteen", "pose": {"Sam": "arms_crossed"}},
+    {"shot": "wide",    "speaker": "Leo",   "text": "Sixteen isn't a temperature, it's a threat.", "keyword": "threat", "pose": {"Leo": "arms_crossed", "Sam": "shiver"}},
+    {"shot": "closeup", "speaker": "Sam",   "text": "I'm wearing two sweaters and a jacket.", "keyword": "jacket", "pose": {"Sam": "hug_self"}},
+    {"shot": "insert",  "speaker": "Nia",   "text": "The display changes every time someone walks past.", "keyword": "walks past", "temp": "16°C"},
+    {"shot": "closeup", "speaker": "Nia",   "text": "It learned our schedules. It argues back now.", "keyword": "argues back", "pose": {"Nia": "headphones"}},
+    {"shot": "wide",    "speaker": "Priya", "text": "New rule: label it. DO NOT TOUCH. Huge letters.", "keyword": "DO NOT TOUCH", "pose": {"Priya": "point"}},
+    {"shot": "insert",  "speaker": "Priya", "text": "There. Problem solved forever.", "keyword": "forever", "temp": "16°C"},
+    {"shot": "wide",    "speaker": "Sam",   "text": "It says twenty-six now. Someone is sweating.", "keyword": "twenty-six", "pose": {"Sam": "parka_mug", "Nia": "fanning"}, "temp": "26°C"},
+    {"shot": "closeup", "speaker": "Leo",   "text": "Coffee duty. All month. No appeals.", "keyword": "Coffee duty", "pose": {"Leo": "point"}}
+  ]
+}

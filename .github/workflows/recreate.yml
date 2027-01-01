@@ -1,0 +1,94 @@
+name: Render recreated episode (original format-clone short)
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: "Episode spec JSON"
+        required: false
+        default: "episodes/thermostat_war.json"
+      tts:
+        description: "TTS engine: auto / edge / gtts / espeak / none"
+        required: false
+        default: "auto"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: recreate-episode
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg, fonts, espeak fallback, Python deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core espeak-ng
+          python -m pip install --upgrade pip
+          pip install Pillow edge-tts gTTS
+          ffmpeg -version | head -1
+
+      - name: Render episode (frames + TTS dialogue + captions -> mp4)
+        run: |
+          set -o pipefail
+          python scripts/render_episode.py \
+            --spec "${{ inputs.spec || 'episodes/thermostat_war.json' }}" \
+            --out recreated/episode1.mp4 \
+            --workdir work/ep1 \
+            --tts "${{ inputs.tts || 'auto' }}" 2>&1 | tee render.log
+          test -s recreated/episode1.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 recreated/episode1.mp4
+
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## Recreated episode render"; cat recreated/EPISODE.md 2>/dev/null; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload episode artifact (mp4 + contact sheet + frames)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recreated-episode-${{ github.run_number }}
+          path: |
+            recreated/episode1.mp4
+            recreated/contact-sheet.jpg
+            recreated/EPISODE.md
+            recreated/captions.txt
+            work/ep1/frames/
+            render.log
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Commit rendered episode back to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recreated/episode1.mp4 recreated/contact-sheet.jpg recreated/EPISODE.md recreated/captions.txt || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "recreate: rendered episode1 (voiced, format-clone) $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+            git push
+          fi
+
+      - name: Comment on tracking issue
+        run: |
+          BODY_FILE=$(mktemp)
+          { echo "### Recreated episode render ${{ github.run_number }}"; echo; cat recreated/EPISODE.md 2>/dev/null; echo; echo "Video: recreated/episode1.mp4 on main + artifact recreated-episode-${{ github.run_number }}"; } > "$BODY_FILE"
+          NUM=$(gh issue list --repo "${{ github.repository }}" --search '"FB Reels Crawl Analysis" in:title state:open' --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$NUM" ] && [ "$NUM" != "null" ]; then
+            gh issue comment "$NUM" --repo "${{ github.repository }}" --body-file "$BODY_FILE"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "FB Reels Crawl Analysis" --body-file "$BODY_FILE"
+          fi

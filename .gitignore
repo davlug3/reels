@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 crawl.log
 data/raw/
+work/
 watch/downloads/
 watch/frames/
 watch/audio/
