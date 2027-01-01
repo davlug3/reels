@@ -226,9 +226,19 @@ def brave_search(query, limit=10):
         if len(hits) >= limit: break
     return {"query": query, "engine": "brave", "status": r["status"], "error": r["error"], "hits": hits}
 
+def mojeek_search(query, limit=10):
+    url = "https://www.mojeek.com/search?" + urllib.parse.urlencode({"q": query})
+    r = fetch(url, ua=UA_DESKTOP)
+    hits = []
+    for m in re.finditer(r'<a class="ob"[^>]+href="([^"]+)"[^>]*>(.*?)</a>', r["text"], re.S):
+        hits.append({"title": htmlmod.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip(),
+                     "url": htmlmod.unescape(m.group(1))})
+        if len(hits) >= limit: break
+    return {"query": query, "engine": "mojeek", "status": r["status"], "error": r["error"], "hits": hits}
+
 def web_search(query):
-    """Try engines in order until one returns hits (DDG often 202s datacenter IPs)."""
-    for fn in (bing_search, ddg_search, brave_search):
+    """Try engines in order until one returns hits (DDG/Brave often 202/429 datacenter IPs)."""
+    for fn in (mojeek_search, bing_search, ddg_search, brave_search):
         res = fn(query)
         if res["hits"]: return res
     return res
@@ -325,16 +335,26 @@ def main():
     page["about"] = desc
     emails, extlinks = set(), set()
     for h in seen_html:
-        for e in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", h):
+        hn = h.replace('\\"', '"').replace('\\u0040', '@').replace('\\u00b7', '·').replace('\\/', '/')
+        for e in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", hn):
             if "facebook" not in e and "fbcdn" not in e: emails.add(e)
-        for mm in re.finditer(r'l\.php\?u=([^&"\\]+)', h):
-            try: extlinks.add(urllib.parse.unquote(mm.group(1)))
+        for mm in re.finditer(r'l\.php\?u=([^&"\s]+)', hn):
+            try: extlinks.add(urllib.parse.unquote(mm.group(1).rstrip('"),]}')))
             except Exception: pass
+        for mm in re.finditer(r'\b(?:ko-fi\.com|youtube\.com|tiktok\.com|instagram\.com|x\.com|twitter\.com)/[^\s"\\]{2,60}', hn):
+            extlinks.add("https://" + mm.group(0))
     page["public_emails"] = sorted(emails)[:10]
-    page["public_links"] = sorted(x for x in extlinks if "facebook" not in x)[:20]
-    from_id = page.get("id")
+    clean_links = set()
+    for x in extlinks:
+        for _ in range(2):
+            try: x = urllib.parse.unquote(x)
+            except Exception: break
+        if x.startswith("http") and len(x) > 12 and "." in x.split("/")[2] and "facebook" not in x:
+            clean_links.add(x)
+    page["public_links"] = sorted(clean_links)[:20]
     for h in seen_html:
-        mm = re.search(r'"Page · ([^"]+)"', h.replace('\\"', '"'))
+        hn = h.replace('\\"', '"').replace('\\u00b7', '·').replace('\\u0026', '&')
+        mm = re.search(r'"Page · ([^"]+)"', hn)
         if mm: page["category"] = mm.group(1); break
     page.pop("_big_og_set", None); page.pop("_big_name_set", None)
 

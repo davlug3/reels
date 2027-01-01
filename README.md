@@ -55,6 +55,31 @@ python3 scripts/analyze.py
 
 Expect a login wall locally — that's the reason Actions does the real crawling.
 
+## What was learned — Buggyfeatures (share link resolves here)
+
+Source: Actions runs 53092389376 / 53092951880 → `ANALYSIS.md`, `data/posts.json`,
+`data/thumbs/` (21 posts). **FACT** = in crawled metadata/thumbnails. **INFERENCE** = production guess.
+
+**Identity (FACT)**
+- Page: **Buggyfeatures** — https://www.facebook.com/people/Buggyfeatures/100080696769622/ (74,555 followers, ~822k “talking about this” at crawl time — extremely high engagement for the follower count)
+- Bio (FACT): “Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil engineering stories made simple and funny” · Category: Science, Technology & Engineering · Public links in page HTML include ko-fi.com/buggyfeatures and ads contact austin@buggyfeatures.com (from run 1 embedded data)
+
+**Format (FACT)**
+- 21 videos collected; durations tightly clustered **32–38s (median 34s**, one 43s) — a fixed-length template, not arbitrary lengths
+- Median plays ≈229k (max ≈910k in-sample); one older outlier (“How to identify an unlabelled cable…”) at **7.9M views / 2,527 comments**
+- Posting cadence (FACT from story timestamps): bursts, median gap ≈1.9h between consecutive sampled posts; several posts/day — a scheduled/pipeline release rhythm (verify over longer samples; feed only shows recent posts)
+- Captions (FACT): median 2-sentence hook (“Hot coffee goes in. Cold coffee comes out. The prototype works perfectly.”) → optional punchline/`Tag the engineer who…` prompt (33%) or question → **100% end with a hashtag block** (median 5; core: #engineering, #engineeringhumor, #buggyfeatures, #itworkedincad, #engineertok)
+- No follow/like/subscribe CTAs in captions (0%) — engagement is driven by the tag-a-coworker prompt and the gag itself
+
+**Visual production (FACT from `data/thumbs/` frames; INFERENCE on tooling)**
+- FACT: low-poly 3D cartoon frames, vertical 9:16 — blocky/voxel-style characters with simple faces, flat-shaded simple geometry, reused sets (factory floor, lab bench, warehouse, street/crosswalk, server rack close-ups), labelled props (PUMP / CHILLER / “240 mL”)
+- FACT: recurring cast across episodes — Eli plus departments-as-characters (Mechanical, Chemical, Finance, Sales, Quality, Maintenance, Industrial Engineering, Parts…)
+- FACT: title cards on some frames: navy rectangle, white + yellow bold text (“ICED COFFEE”, “THE REPAIR BUDGET”); `@buggyfeatures` watermark bottom-right
+- INFERENCE: this is **real 3D animation with reusable models/rigs/sets** (Blender-style low-poly pipeline) — characters and props are too consistent/model-based to read as photoreal generative AI video (no morphing faces/hands in sampled frames). AI may still assist scripting, voices, or asset generation; **voice/TTS cannot be determined from metadata** — that needs audio analysis of an actual video file, which this metadata crawl deliberately does not download.
+- INFERENCE (pipeline): templated ~34s episode = written gag script (2-line hook → visual payoff → tag prompt) + stock character/set library + title-card template + scheduled posting. The near-identical duration/caption structure across 21 posts is the strongest evidence of a template/assembly workflow, human or AI-assisted.
+
+**Not yet known (honest gaps)**: voice actor vs TTS, exact software (Blender vs other), cross-platform presence (search engines returned 0/blocked from Actions runners in run 2; Mojeek retry added), older catalogue beyond the feed window. Next step if wanted: add an audio/transcript step (yt-dlp + Whisper in Actions) or an `FB_COOKIE` secret for deeper logged-in data.
+
 ## Limits
 
 Public pages/posts only. Respect Facebook's terms and copyright: this repo

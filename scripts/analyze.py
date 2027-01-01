@@ -38,8 +38,8 @@ FORMAT_KEYWORDS = {
     "finance/business": ["money", "business", "side hustle", "invest", "income", "rich"],
     "fitness": ["workout", "gym", "weight", "exercise"],
     "food/cooking": ["recipe", "cook", "food", "eat"],
-    "comedy/skit": ["funny", "comedy", "skit", "pov:"],
-    "news/facts": ["fact", "history", "did you know", "science"],
+    "comedy/skit": ["funny", "comedy", "skit", "pov:", "engineeringhumor", "engineerhumor", "workhumor", "tag the engineer", "tag the operator", "tag the welder"],
+    "news/facts": ["did you know", "history of", "science behind"],
 }
 
 def caption_of(p): return (p.get("description") or p.get("title") or "").strip()
@@ -58,7 +58,7 @@ def analyze(posts):
     for c in caps:
         low = c.lower()
         for name, kws in FORMAT_KEYWORDS.items():
-            if any(k in low for k in kws): formats[name] += 1
+            if any(re.search(r"\b" + re.escape(k), low) for k in kws): formats[name] += 1
     return {
         "post_count": len(posts),
         "with_caption": sum(1 for c in caps if c),
