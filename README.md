@@ -80,6 +80,21 @@ Source: Actions runs 53092389376 / 53092951880 → `ANALYSIS.md`, `data/posts.js
 
 **Not yet known (honest gaps)**: voice actor vs TTS, exact software (Blender vs other), cross-platform presence (search engines returned 0/blocked from Actions runners in run 2; Mojeek retry added), older catalogue beyond the feed window. Next step if wanted: add an audio/transcript step (yt-dlp + Whisper in Actions) or an `FB_COOKIE` secret for deeper logged-in data.
 
+## Actually watched — 3 sampled videos in Actions (run 53100303545)
+
+Yes, this time literally: `watch-videos.yml` downloaded 3 FB videos in-runner (720×1280, 30fps, ~34s; YouTube links failed — YouTube now demands cookies, FB did not), extracted frames every 3s (`watch/contact-sheets/`), measured scene cuts, and transcribed audio with Whisper (`watch/transcripts/`, `WATCHING.md`). I inspected those frames + transcripts. Videos themselves are not committed.
+
+**Per-video (FACT from frames/transcripts/cut lists)**
+- *Pedestrian warning sounds* (newest; 23 cuts/35s — fastest editing): in-car two-shot → tablet UI insert (“ACOUSTIC VEHICLE ALERT SYSTEM… 04 — CUSTOM”) → pedestrian launched off the crosswalk → reaction close-ups (recurring pencil-in-ear gag on Mechanical) → finale gag: whole crew piled in the truck bed, dashboard “MAXIMUM PAYLOAD EXCEEDED”. Dialogue ends with callback repeat of Management's “I'm gonna need a couple people to come in Saturday” (spoken ~7s and again ~30s).
+- *Unlabelled cable* (most-viewed, 7.9M views; 19 cuts/34s): mostly one locked IT-desk set (cable wall, wall clock, “IT DEPARTMENT” sign) — rapid phone-call dialogue (“IT.” / “What department?” / “Try it now.” ×3), hand/phone insert close-ups between calls, silent visual payoff in the last ~14s as a crowd of employees marches through the door. Only ~30 spoken words; ~90 wpm.
+- *Dashboard rattle / NVH* (10 cuts/34s — slowest): single locked car-interior two-shot; the joke is blocking — “Switch seats with me” → they literally swap driver/passenger while the road scrolls past → “It's on the driver's side now” → “…in the report?” Long speech pauses (median 5s) while the swap plays out in silence. Badge insert close-up (“NVH ENGINEERING”).
+
+**Production system (FACT across all three; INFERENCE marked)**
+- Burned-in dialogue system on every line: speaker-role chip (MECHANICAL / MANAGEMENT / NETWORK ENGINEER / NVH ENGINEER…) + navy subtitle box, white text with the key word highlighted yellow, `@buggyfeatures` watermark bottom-right. The audience can watch muted — captions carry the scene.
+- No narrator: all dialogue is in-world character speech (Whisper transcripts: 30–52 words/video, clean studio-like audio, loudness normalized to ≈ −21…−23 dB mean / ≈ −1.5 dB max in all three). **INFERENCE:** voices could be one/few actors pitch-shifted per role or TTS casting — audio here cannot prove either; anyone claiming “AI voice” from these files alone is guessing. What *is* proven is a templated render+mix pipeline (identical caption/watermark/loudness treatment).
+- Animation (FACT from frames): rigged low-poly characters with simple mouth-flap/eye/head animation performing whole-body gags (seat swap, launched pedestrian, crowd pile-on, door invasion) — keyframed 3D, consistent character models and reusable sets (car interior reused in 2 of 3). Camera grammar is templated too: locked two-shot → reaction close-up → prop/UI insert → wide payoff, cut on dialogue turns; editing pace varies by gag (10 vs 23 cuts).
+- **INFERENCE:** Blender-style low-poly 3D assembly-line: gag script (~35s: setup → escalation → silent/visual callback button) + character/set library + caption template + scheduled posting (see cadence above). Generative-AI video would struggle to keep these exact characters/sets/props consistent across cuts; AI assistance in scripting/voices remains possible but unproven.
+
 ## Limits
 
 Public pages/posts only. Respect Facebook's terms and copyright: this repo
