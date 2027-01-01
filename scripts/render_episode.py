@@ -344,7 +344,7 @@ def tts_lines(spec, workdir, engine):
             if eng == "edge":
                 import edge_tts
                 async def one(text, voice, out):
-                    await edge_tts.Communicate(text, voice).save(out)
+                    await edge_tts.Communicate(text, voice, rate="+35%").save(out)
                 for i, seg in enumerate(segs):
                     out = audio_dir / f"line{i:02d}.mp3"
                     asyncio.run(one(seg["text"], spec["characters"][seg["speaker"]]["voice"], str(out)))
