@@ -15,17 +15,17 @@
     "apple-itunes-app": "app-id=284882215, app-argument=fb://profile/100080696769622",
     "og:type": "video.other",
     "og:title": "Buggyfeatures",
-    "og:description": "Buggyfeatures. 74,555 followers · 822,383 talking about this. Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil engineering stories made simple and funny...",
+    "og:description": "Buggyfeatures. 74,577 followers · 839,088 talking about this. Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil engineering stories made simple and funny...",
     "og:url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
     "og:image:alt": "Buggyfeatures",
     "og:image": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=100080696769622",
     "og:locale": "en_US",
     "referrer": "default",
     "robots": "noodp,noydir",
-    "description": "Buggyfeatures. 74,555 followers · 822,383 talking about this. Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil...",
+    "description": "Buggyfeatures. 74,577 followers · 839,088 talking about this. Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil...",
     "twitter:card": "summary",
     "twitter:title": "Buggyfeatures",
-    "twitter:description": "Buggyfeatures. 74,555 followers · 822,383 talking about this. Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil engineering stories made simple and funny...",
+    "twitter:description": "Buggyfeatures. 74,577 followers · 839,088 talking about this. Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil engineering stories made simple and funny...",
     "twitter:image": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=100080696769622",
     "twitter:image:alt": "Buggyfeatures",
     "twitter:site": "@facebookapp",
@@ -34,7 +34,7 @@
     "theme-color": "#FFFFFF"
   },
   "title": null,
-  "fetched_at": "2027-01-01T05:12:56.123361+00:00",
+  "fetched_at": "2027-01-01T05:19:05.161587+00:00",
   "attempts": [
     {
       "url": "https://www.facebook.com/share/1Efq2pdotA/",
@@ -48,9 +48,9 @@
       "url": "https://www.facebook.com/share/1Efq2pdotA/",
       "ua": "bot",
       "status": 200,
-      "final_url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/?rdid=x7YVALaIdfp2ImLk&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1Efq2pdotA%2F",
+      "final_url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/?rdid=JfnVMXXAI08op1OV&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1Efq2pdotA%2F",
       "error": null,
-      "bytes": 5663750
+      "bytes": 5658453
     },
     {
       "url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
@@ -74,7 +74,7 @@
       "status": 200,
       "final_url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
       "error": null,
-      "bytes": 5655664
+      "bytes": 5658235
     },
     {
       "url": "https://www.facebook.com/100080696769622/videos/",
@@ -88,7 +88,7 @@
       "url": "https://www.facebook.com/100080696769622/videos/",
       "ua": "mobile",
       "status": 400,
-      "final_url": "https://m.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2F100080696769622%2Fvideos%2F&wtsid=rdr_06zGmw9xWj0L9vjXD&_rdr",
+      "final_url": "https://m.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2F100080696769622%2Fvideos%2F&wtsid=rdr_0AhCZHpVm8HktNih6&_rdr",
       "error": "HTTP 400",
       "bytes": 3676
     },
@@ -98,7 +98,7 @@
       "status": 200,
       "final_url": "https://www.facebook.com/100080696769622/videos/",
       "error": null,
-      "bytes": 986546
+      "bytes": 1000940
     },
     {
       "url": "https://www.facebook.com/profile.php?id=100080696769622",
@@ -122,31 +122,36 @@
       "status": 200,
       "final_url": "https://www.facebook.com/people/Buggyfeatures/100080696769622/",
       "error": null,
-      "bytes": 5663844
+      "bytes": 5660017
     }
   ],
   "json_ld": [],
   "handle": "Buggyfeatures",
-  "followers": "74,555",
-  "talking_about_this": "822,383",
-  "about": "Buggyfeatures. 74,555 followers · 822,383 talking about this. Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil engineering stories made simple and funny...",
-  "public_emails": [],
-  "public_links": [
-    "https"
+  "followers": "74,577",
+  "talking_about_this": "839,088",
+  "about": "Buggyfeatures. 74,577 followers · 839,088 talking about this. Buggy Features: Engineering humor + animations | Manufacturing, mechanical & civil engineering stories made simple and funny...",
+  "public_emails": [
+    "austin@buggyfeatures.com"
   ],
+  "public_links": [
+    "https://ko-fi.com/buggyfeatures",
+    "https://youtube.com/watch?v=6xt7nTuO85A",
+    "https://youtube.com/watch?v=f1J38FlDKxo"
+  ],
+  "category": "Science, Technology & Engineering",
   "crawl_log": [
     "[resolve:desktop] status=400 final=https://www.facebook.com/share/1Efq2pdotA/ err=HTTP 400",
-    "[resolve:bot] status=200 final=https://www.facebook.com/people/Buggyfeatures/100080696769622/?rdid=x7YVALaIdfp2ImLk&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1Efq2pdotA%2F err=None",
+    "[resolve:bot] status=200 final=https://www.facebook.com/people/Buggyfeatures/100080696769622/?rdid=JfnVMXXAI08op1OV&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1Efq2pdotA%2F err=None",
     "Resolved target: https://www.facebook.com/people/Buggyfeatures/100080696769622/",
     "[page:desktop] https://www.facebook.com/people/Buggyfeatures/100080696769622/ -> status=400 bytes=1557 err=HTTP 400",
     "[page:mobile] https://www.facebook.com/people/Buggyfeatures/100080696769622/ -> status=400 bytes=3676 err=HTTP 400",
-    "[page:bot] https://www.facebook.com/people/Buggyfeatures/100080696769622/ -> status=200 bytes=5655664 err=None",
+    "[page:bot] https://www.facebook.com/people/Buggyfeatures/100080696769622/ -> status=200 bytes=5658235 err=None",
     "[page:desktop] https://www.facebook.com/100080696769622/videos/ -> status=400 bytes=1557 err=HTTP 400",
     "[page:mobile] https://www.facebook.com/100080696769622/videos/ -> status=400 bytes=3676 err=HTTP 400",
-    "[page:bot] https://www.facebook.com/100080696769622/videos/ -> status=200 bytes=986546 err=None",
+    "[page:bot] https://www.facebook.com/100080696769622/videos/ -> status=200 bytes=1000940 err=None",
     "[page:desktop] https://www.facebook.com/profile.php?id=100080696769622 -> status=400 bytes=1557 err=HTTP 400",
     "[page:mobile] https://www.facebook.com/profile.php?id=100080696769622 -> status=400 bytes=3676 err=HTTP 400",
-    "[page:bot] https://www.facebook.com/profile.php?id=100080696769622 -> status=200 bytes=5663844 err=None",
+    "[page:bot] https://www.facebook.com/profile.php?id=100080696769622 -> status=200 bytes=5660017 err=None",
     "Discovered 21 reel/post URLs in page HTML (21 from embedded JSON)",
     "[search:brave] 'site:facebook.com \"Buggyfeatures\" reel' -> 0 hits status=429",
     "[search:brave] 'site:facebook.com \"Buggyfeatures\" videos' -> 0 hits status=429",
